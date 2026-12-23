@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <title>显化依恋类型测试</title>
+  <style>
+    :root {
+      --bg: #FBF8F3;
+      --card: #FFFFFF;
+      --text: #1F2328;
+      --muted: #6B7280;
+      --line: #EFE8DC;
+      --track: #F3EEE6;
+      --secure: #45B87E;
+      --anxious: #F29A2E;
+      --avoidant: #4F8EF7;
+      --fearful: #E0628F;
+      --shadow: 0 10px 30px rgba(31, 35, 40, 0.06);
+      --radius: 24px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button { font-family: inherit; }
+
+    .app {
+      width: 100%;
+      max-width: 750px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 20px 16px 32px;
+    }
+
+    .screen { display: none; }
+    .screen.is-active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 22px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #F6EFE4;
+      color: #8A6A3B;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .welcome {
+      min-height: calc(100dvh - 52px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .welcome .card {
+      margin-top: 12px;
+      padding: 32px 22px 28px;
+    }
+
+    .welcome h1 {
+      margin-top: 18px;
+      font-size: clamp(26px, 7.2vw, 40px);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    .welcome .subtitle {
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .welcome .lead {
+      margin-top: 16px;
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--muted);
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 28px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cta:active { transform: scale(0.99); }
+
+    .disclaimer {
+      margin-top: auto;
+      padding: 20px 8px 8px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #9CA3AF;
+    }
+
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #EDE6DA;
+      overflow: hidden;
+    }
+
+    .progress__fill {
+      height: 100%;
+      width: 8.33%;
+      border-radius: inherit;
+      background: var(--text);
+    }
+
+    .step {
+      flex: 0 0 auto;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .q-index {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .q-title {
+      margin-top: 12px;
+      font-size: clamp(20px, 5.4vw, 26px);
+      font-weight: 750;
+      line-height: 1.5;
+    }
+
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #FFFcf8;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .opt:active,
+    .opt.is-picked {
+      border-color: var(--text);
+      background: #F7F3EC;
+    }
+
+    .opt:disabled { cursor: default; }
+
+    .opt__num {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #F3EEE6;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 28px;
+      text-align: center;
+    }
+
+    .opt.is-picked .opt__num {
+      background: var(--text);
+      color: #FFFFFF;
+    }
+
+    .opt__text {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .result-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .result-title {
+      margin-top: 10px;
+      font-size: clamp(30px, 8vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+
+    .result-sub {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .result-desc {
+      margin-top: 14px;
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--text);
+    }
+
+    .secondary-note {
+      margin-top: 16px;
+      padding: 14px 14px;
+      border-radius: 16px;
+      background: #FBF8F3;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #4B5563;
+    }
+
+    .dist {
+      margin-top: 20px;
+      padding: 18px 16px 8px;
+      border-radius: 18px;
+      background: #FBF8F3;
+    }
+
+    .dist h3,
+    .block h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .bar-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #EDE6DA;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+    }
+
+    .bar-pct {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .code-quote {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #FBF8F3;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .block { margin-top: 22px; }
+
+    .block p,
+    .antidote li {
+      margin-top: 8px;
+      font-size: 15px;
+      line-height: 1.85;
+      color: #374151;
+    }
+
+    .antidote {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: antidote;
+    }
+
+    .antidote li {
+      position: relative;
+      margin-top: 10px;
+      padding-left: 28px;
+    }
+
+    .antidote li::before {
+      counter-increment: antidote;
+      content: counter(antidote);
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 20px;
+      text-align: center;
+    }
+
+    .secondary-antidote {
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #4B5563;
+    }
+
+    .result-actions {
+      margin-top: 8px;
+    }
+
+    .again {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid #E5DDD0;
+      border-radius: 16px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tone-S { color: var(--secure); }
+    .tone-A { color: var(--anxious); }
+    .tone-V { color: var(--avoidant); }
+    .tone-C { color: var(--fearful); }
+
+    .fill-S { background: var(--secure); }
+    .fill-A { background: var(--anxious); }
+    .fill-V { background: var(--avoidant); }
+    .fill-C { background: var(--fearful); }
+
+    @media (min-width: 640px) {
+      .app { padding: 32px 24px 40px; }
+      .card { padding: 32px 28px; }
+      .welcome .card { padding: 40px 32px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="welcome" class="screen is-active">
+      <div class="welcome">
+        <div class="card">
+          <p class="kicker">显化依恋类型自查</p>
+          <h1>你如何面对不确定的结果？</h1>
+          <p class="subtitle">12题，测你在显化/目标/关系里的底层关系模式</p>
+          <p class="lead">人在处理任何关系时，用的都是同一套底层系统。它不仅影响亲密关系，也影响你面对钱、机会、目标和宇宙的方式。</p>
+          <button class="cta" id="start" type="button">开始测试</button>
+        </div>
+        <p class="disclaimer">仅作自我觉察参考，非心理诊断。</p>
+      </div>
+    </section>
+
+    <section id="quiz" class="screen">
+      <div class="quiz-top">
+        <div class="progress" aria-hidden="true">
+          <div class="progress__fill" id="progress-fill"></div>
+        </div>
+        <p class="step" id="step-label">1/12</p>
+      </div>
+      <div class="card">
+        <p class="q-index" id="q-index">第 1 题</p>
+        <h2 class="q-title" id="q-title"></h2>
+        <div class="opts" id="opts"></div>
+      </div>
+      <p class="disclaimer">仅作自我觉察参考，非心理诊断。</p>
+    </section>
+
+    <section id="result" class="screen">
+      <div class="result-stack">
+        <article class="card" id="card-type"></article>
+        <article class="card" id="card-code"></article>
+        <div class="result-actions">
+          <button class="again" id="restart" type="button">重新测试</button>
+        </div>
+      </div>
+      <p class="disclaimer">仅作自我觉察参考，非心理诊断。</p>
+    </section>
+  </div>
+
+  <script>
+    const SCALE = [
+      { score: 1, text: "完全不像我" },
+      { score: 2, text: "不太像我" },
+      { score: 3, text: "有时像我" },
+      { score: 4, text: "比较像我" },
+      { score: 5, text: "非常像我" }
+    ];
+
+    const QUESTIONS = [
+      { dim: "S", text: "想要的结果没有立刻回应时，我通常还能继续做手头的事，不反复检查。" },
+      { dim: "S", text: "我相信自己可以接收好事，也允许结果晚一点到。" },
+      { dim: "S", text: "即使对方/外界反应冷淡或结果不确定，我仍能表达需求并调整下一步行动。" },
+      { dim: "A", text: "我会反复看进度、消息或数字，确认“有没有动静”。" },
+      { dim: "A", text: "嘴上说顺其自然，心里其实给结果偷偷设了死线。" },
+      { dim: "A", text: "如果对方/机会没有明确回应，我会很快怀疑是不是自己不够好。" },
+      { dim: "V", text: "我习惯先告诉自己“不需要/无所谓”，避免显得太想要。" },
+      { dim: "V", text: "我宁愿自己扛，也不愿让别人或外界看见我的渴望和脆弱。" },
+      { dim: "V", text: "靠得太近、绑定太深会让我不安，我需要保留绝对自主。" },
+      { dim: "C", text: "我常常一边强烈想要，一边又觉得拥有后会出事或失去自己。" },
+      { dim: "C", text: "快成功、关系快确定或机会真靠近时，我会莫名搞砸、消失、找茬或拖延。" },
+      { dim: "C", text: "我会在“求宇宙/求对方给回应”和“算了我不需要”之间来回切换。" }
+    ];
+
+    const TYPES = {
+      S: {
+        name: "安全型",
+        subtitle: "允许延迟也继续行动的人",
+        desc: "你相信关系与结果可以协商，不靠反复确认来获得安全感。你能表达需求，也允许不确定存在。",
+        code: "“我可以想要，也可以等；我不用靠控制结果来证明我安全。”",
+        block: "偶尔也会查进度，但能回到行动。",
+        protect: "用稳定与边界保护自己，同时允许连接。",
+        antidote: ["保持允许+行动", "波动时回到10%动作", "不因一次不确定推翻自己"]
+      },
+      A: {
+        name: "焦虑型",
+        subtitle: "高敏感雷达在线的人",
+        desc: "你很在意结果反馈，容易捕捉细节与变化，也更需要明确回应和安抚。",
+        code: "“只要我一直确认、抓住结果，我就不会失望。”",
+        block: "反复查进度、给结果偷偷设死线；嘴上说允许，底层在追回执。越抓，越向潜意识确认匮乏。",
+        protect: "用紧盯换安全感，避免面对不确定和落空。",
+        antidote: ["圣多纳释放“想要控制/想要认可”", "把查进度换成10%的B动作", "允许延迟但继续行动"]
+      },
+      V: {
+        name: "回避型",
+        subtitle: "靠近就撤回的独立者",
+        desc: "你习惯先靠自己，避免暴露渴望和脆弱。独立让你安全，但也会让你把真正想要的东西推开。",
+        code: "“只要我不太想要、不依赖，我就不会受伤。”",
+        block: "嘴上说无所谓，机会靠近时先撤走；用独立保护自己，也阻断接收。",
+        protect: "用不需要换自主，避免暴露脆弱和被绑定。",
+        antidote: ["练习安全地承认“我想要”", "接受一次小帮助/赞美/机会", "保留边界但别先撤走"]
+      },
+      C: {
+        name: "混乱型",
+        subtitle: "既想要又怕拥有的推拉者",
+        desc: "你一边强烈想要，一边害怕拥有后的代价。靠近、退缩、自我破坏，常在同一件事里循环。",
+        code: "“我很想要，但拥有之后可能会出事，所以我先推开。”",
+        block: "推拉循环，快成功时自我破坏；既渴望拥有，又怕拥有后的失控。",
+        protect: "用推拉确认自己还在控制里，避免真正承担拥有。",
+        antidote: ["写下“如果我拥有，我最怕失去什么旧好处”", "只做10%最小试探", "先释放对控制与认可的抓取"]
+      }
+    };
+
+    const ORDER = ["S", "A", "V", "C"];
+
+    let index = 0;
+    let answers = [];
+    let locked = false;
+
+    const welcomeEl = document.getElementById("welcome");
+    const quizEl = document.getElementById("quiz");
+    const resultEl = document.getElementById("result");
+    const fillEl = document.getElementById("progress-fill");
+    const stepEl = document.getElementById("step-label");
+    const qIndexEl = document.getElementById("q-index");
+    const qTitleEl = document.getElementById("q-title");
+    const optsEl = document.getElementById("opts");
+    const cardTypeEl = document.getElementById("card-type");
+    const cardCodeEl = document.getElementById("card-code");
+
+    function show(id) {
+      [welcomeEl, quizEl, resultEl].forEach((screen) => {
+        screen.classList.toggle("is-active", screen.id === id);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function toPercent(raw) {
+      const pct = Math.round((raw - 3) / 12 * 100);
+      return Math.max(0, Math.min(100, pct));
+    }
+
+    function rankDimensions(scores) {
+      return ORDER.map((key) => ({
+        key: key,
+        name: TYPES[key].name,
+        raw: scores[key],
+        pct: toPercent(scores[key])
+      })).sort((a, b) => {
+        if (b.pct !== a.pct) return b.pct - a.pct;
+        return ORDER.indexOf(a.key) - ORDER.indexOf(b.key);
+      });
+    }
+
+    function calcScores(list) {
+      const scores = { S: 0, A: 0, V: 0, C: 0 };
+      QUESTIONS.forEach((question, i) => {
+        scores[question.dim] += list[i];
+      });
+      return scores;
+    }
+
+    function renderQuestion() {
+      const total = QUESTIONS.length;
+      const current = index + 1;
+      fillEl.style.width = (current / total * 100) + "%";
+      stepEl.textContent = current + "/12";
+      qIndexEl.textContent = "第 " + current + " 题";
+      qTitleEl.textContent = QUESTIONS[index].text;
+      optsEl.replaceChildren();
+
+      SCALE.forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "opt";
+        const num = document.createElement("span");
+        num.className = "opt__num";
+        num.textContent = String(item.score);
+        const text = document.createElement("span");
+        text.className = "opt__text";
+        text.textContent = item.text;
+        button.append(num, text);
+        button.addEventListener("click", () => choose(item.score, button));
+        optsEl.append(button);
+      });
+    }
+
+    function choose(score, button) {
+      if (locked) return;
+      locked = true;
+      answers[index] = score;
+      optsEl.querySelectorAll(".opt").forEach((opt) => { opt.disabled = true; });
+      button.classList.add("is-picked");
+
+      window.setTimeout(() => {
+        if (index === QUESTIONS.length - 1) {
+          renderResult();
+          show("result");
+          locked = false;
+          return;
+        }
+        index += 1;
+        renderQuestion();
+        locked = false;
+      }, 180);
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function renderBars(rankedByOrder) {
+      const dist = el("section", "dist");
+      dist.append(el("h3", "", "四维分布"));
+      rankedByOrder.forEach((item) => {
+        const row = el("div", "bar-row");
+        const name = el("span", "bar-name tone-" + item.key, item.name);
+        const track = el("div", "bar-track");
+        const fill = el("div", "bar-fill fill-" + item.key);
+        fill.style.width = item.pct + "%";
+        track.append(fill);
+        const pct = el("span", "bar-pct tone-" + item.key, item.pct + "%");
+        row.append(name, track, pct);
+        dist.append(row);
+      });
+      return dist;
+    }
+
+    function renderResult() {
+      const scores = calcScores(answers);
+      const ranked = rankDimensions(scores);
+      const primary = ranked[0];
+      const secondary = ranked[1];
+      const mixed = (primary.pct - secondary.pct) <= 8;
+      const primaryType = TYPES[primary.key];
+      const secondaryType = TYPES[secondary.key];
+      const byOrder = ORDER.map((key) => ranked.find((item) => item.key === key));
+
+      cardTypeEl.replaceChildren();
+      cardCodeEl.replaceChildren();
+
+      cardTypeEl.append(el("p", "result-label", "你的主类型"));
+      cardTypeEl.append(el(
+        "h2",
+        "result-title",
+        mixed ? (primary.name + " × " + secondary.name + "混合") : primary.name
+      ));
+      cardTypeEl.append(el("p", "result-sub tone-" + primary.key, primaryType.subtitle));
+      cardTypeEl.append(el("p", "result-desc", primaryType.desc));
+      cardTypeEl.append(el(
+        "p",
+        "secondary-note",
+        "次高维度是 " + secondary.name + "（" + secondary.pct + "%）。你整体以 " +
+          primary.name + "（" + primary.pct + "%）为主轴，在关系/结果稳定时更倾向主维度风格；当压力升高或结果不确定时，会出现更多次高维度的应对方式。"
+      ));
+      cardTypeEl.append(renderBars(byOrder));
+
+      cardCodeEl.append(el("h2", "result-title", "你的底层代码"));
+      cardCodeEl.append(el("p", "code-quote", primaryType.code));
+
+      const block = el("section", "block");
+      block.append(el("h3", "", "显化卡点"));
+      block.append(el("p", "", primaryType.block));
+      cardCodeEl.append(block);
+
+      const protect = el("section", "block");
+      protect.append(el("h3", "", "旧身份保护"));
+      protect.append(el("p", "", primaryType.protect));
+      cardCodeEl.append(protect);
+
+      const antidote = el("section", "block");
+      antidote.append(el("h3", "", "你的解药"));
+      const list = el("ol", "antidote");
+      primaryType.antidote.forEach((item) => {
+        list.append(el("li", "", item));
+      });
+      antidote.append(list);
+      if (secondary.key !== primary.key) {
+        antidote.append(el(
+          "p",
+          "secondary-antidote",
+          "你的次高维度是 " + secondaryType.name + "（" + secondary.pct + "%）：在压力较低或关系稳定时，你其实可以使用这套更健康的应对方式。"
+        ));
+      }
+      cardCodeEl.append(antidote);
+    }
+
+    function restart() {
+      index = 0;
+      answers = [];
+      locked = false;
+      show("welcome");
+    }
+
+    document.getElementById("start").addEventListener("click", () => {
+      index = 0;
+      answers = [];
+      locked = false;
+      show("quiz");
+      renderQuestion();
+    });
+
+    document.getElementById("restart").addEventListener("click", restart);
+  </script>
+</body>
+</html>
